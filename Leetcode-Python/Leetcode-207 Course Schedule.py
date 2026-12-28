@@ -34,3 +34,35 @@ class Solution:
             if not dfs(i):
                 return False
         return True
+
+
+#补充BFS解法, indegree代表学这门课之前要先学多少门
+from collections import defaultdict, deque
+
+class Solution:
+    def canFinish(self, numCourses: int, prerequisites: list[list[int]]) -> bool:
+        graph = defaultdict(list)
+        indegree = [0] * numCourses
+        queue = deque()
+        completed = 0
+
+        # Build graph and calculate in-degrees
+        for pre in prerequisites:
+            graph[pre[1]].append(pre[0])
+            indegree[pre[0]] += 1
+
+        # Enqueue all nodes with zero in-degree
+        for node, degree in enumerate(indegree):
+            if degree == 0:
+                queue.append(node)
+
+        # Perform BFS
+        while queue:
+            node = queue.popleft()
+            for neighbor in graph[node]:
+                indegree[neighbor] -= 1
+                if indegree[neighbor] == 0:
+                    queue.append(neighbor)
+            completed += 1
+
+        return completed == numCourses
